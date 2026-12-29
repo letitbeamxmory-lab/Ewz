@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FE!N (userccswpoiq) — เช็คอินผู้เยี่ยมชม</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans Thai"', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          },
+          colors: {
+            steel: { 950: '#0b0d10', 900: '#12161c', 850: '#181e27' },
+            neon: { cyan: '#38bdf8', orange: '#f97316' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0b0d10;
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.14), transparent 42%),
+        radial-gradient(circle at 82% 18%, rgba(249, 115, 22, 0.13), transparent 42%),
+        linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .hub-card {
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.2), 0 18px 40px -18px rgba(0, 0, 0, 0.8);
+    }
+    .avatar-wrap:hover .avatar-tip {
+      opacity: 1;
+      transform: translate(-50%, -6px);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-neon-cyan/30 selection:text-white">
+  <!-- Toast notification -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 pointer-events-none flex flex-col gap-2 max-w-xs"></div>
+
+  <main class="max-w-xl mx-auto px-4 py-10 sm:py-16 space-y-5">
+    <!-- Minimal Header: FN Avatar + Title Only -->
+    <header class="hub-card rounded-3xl bg-steel-900/95 border border-slate-800 p-5 flex items-center gap-4 backdrop-blur">
+      <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-neon-orange via-amber-500 to-neon-cyan p-[2px] shrink-0">
+        <div class="w-full h-full rounded-[14px] bg-steel-950 flex items-center justify-center font-mono text-xl font-extrabold text-white">
+          FN
+        </div>
+      </div>
+      <h1 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight truncate">
+        FE!N (userccswpoiq)
+      </h1>
+    </header>
+
+    <!-- Main Card: Visitor Check-In Only -->
+    <section class="hub-card rounded-3xl bg-steel-900/95 border border-slate-800 p-6 space-y-5 backdrop-blur" aria-label="เช็คอินผู้เยี่ยมชม">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-extrabold text-white">ผู้เยี่ยมชม</h2>
+          <p id="latestVisitorText" class="text-xs font-mono text-slate-400 mt-0.5">ยังไม่มีผู้เช็คอิน</p>
+        </div>
+        <span id="visitorCountBadge" class="px-3 py-1 rounded-full bg-neon-cyan/15 border border-neon-cyan/40 font-mono text-xs font-bold text-neon-cyan">
+          0 คน
+        </span>
+      </div>
+
+      <!-- Overlapping Avatar Stack -->
+      <div id="avatarStack" class="flex flex-wrap items-center -space-x-2.5 min-h-[52px] pt-2"></div>
+
+      <!-- Primary Check-In + Quick App Buttons -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-1">
+        <button
+          id="openCheckInBtn"
+          type="button"
+          class="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-neon-cyan to-blue-500 text-steel-950 font-extrabold text-sm hover:brightness-110 transition active:scale-95"
+        >
+          + เช็คอิน / เพิ่มชื่อของคุณ
+        </button>
+
+        <div class="flex items-center justify-center gap-2" role="group" aria-label="เช็คอินด่วน">
+          <button
+            type="button"
+            data-quick-app="instagram"
+            title="Instagram: flap1ack"
+            class="quick-app-btn w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-500 via-pink-500 to-purple-600 text-white flex items-center justify-center shadow hover:scale-105 transition active:scale-95"
+          ></button>
+          <button
+            type="button"
+            data-quick-app="discord"
+            title="Discord: userccswpoiq"
+            class="quick-app-btn w-11 h-11 rounded-2xl bg-[#5865F2] text-white flex items-center justify-center shadow hover:scale-105 transition active:scale-95"
+          ></button>
+          <button
+            type="button"
+            data-quick-app="github"
+            title="GitHub: letitbeamxmory-lab"
+            class="quick-app-btn w-11 h-11 rounded-2xl bg-slate-800 border border-slate-600 text-white flex items-center justify-center shadow hover:scale-105 transition active:scale-95"
+          ></button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Check-In Modal -->
+  <div id="checkInModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="checkInTitle">
+    <div class="w-full max-w-md rounded-3xl bg-steel-900 border border-slate-700 p-5 sm:p-6 shadow-2xl max-h-[92vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 id="checkInTitle" class="text-lg font-extrabold text-white">เช็คอินผู้เยี่ยมชม</h3>
+          <p class="text-xs text-slate-400">เลือกแอปเพื่อดึงชื่อผู้ใช้ ลิงก์ และไอคอนอัตโนมัติ</p>
+        </div>
+        <button id="closeCheckInBtn" type="button" class="w-9 h-9 rounded-xl bg-steel-850 hover:bg-slate-700 text-slate-300 flex items-center justify-center" aria-label="ปิด">✕</button>
+      </div>
+
+      <form id="checkInForm" class="space-y-4">
+        <!-- Quick-select app cards -->
+        <div id="modalAppCards" class="grid grid-cols-3 gap-2"></div>
+
+        <!-- Live App Preview -->
+        <div class="p-3 rounded-2xl bg-steel-950 border border-slate-800 flex items-center gap-3">
+          <div id="liveAppIcon" class="w-10 h-10 rounded-xl flex items-center justify-center text-white shrink-0"></div>
+          <div class="min-w-0 flex-1">
+            <div id="liveAppTitle" class="text-xs font-bold text-white truncate"></div>
+            <a id="liveAppLink" href="#" target="_blank" rel="noopener noreferrer" class="block text-[11px] font-mono text-neon-cyan hover:underline truncate"></a>
+          </div>
+        </div>
+
+        <!-- Display Name -->
+        <div>
+          <label for="displayNameInput" class="block text-xs font-semibold text-slate-300 mb-1.5">ชื่อที่แสดง</label>
+          <input
+            id="displayNameInput"
+            type="text"
+            maxlength="40"
+            required
+            placeholder="กรอกชื่อของคุณ"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-steel-950 border border-slate-700 focus:border-neon-cyan focus:outline-none text-sm text-white"
+          />
+        </div>
+
+        <!-- Avatar Preview + URL / File + Emoji Presets -->
+        <div class="space-y-2.5">
+          <span class="block text-xs font-semibold text-slate-300">รูปโปรไฟล์ / อีโมจิ</span>
+          <div class="flex items-center gap-3">
+            <div id="avatarPreview" class="w-12 h-12 rounded-full bg-gradient-to-br from-neon-orange to-amber-500 flex items-center justify-center text-xl font-bold text-white overflow-hidden shrink-0"></div>
+            <div class="flex-1 space-y-1.5">
+              <input id="avatarUrlInput" type="url" placeholder="ลิงก์รูปภาพ (https://...)" class="w-full px-3 py-1.5 rounded-xl bg-steel-950 border border-slate-800 text-xs text-white focus:border-neon-cyan focus:outline-none" />
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-steel-850 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-200 cursor-pointer">
+                <span>อัปโหลดรูปจากเครื่อง</span>
+                <input id="avatarFileInput" type="file" accept="image/*" class="hidden" />
+              </label>
+            </div>
+          </div>
+          <div id="emojiGrid" class="grid grid-cols-6 gap-1.5"></div>
+        </div>
+
+        <!-- Auto-open toggle & Reset status -->
+        <div class="p-3 rounded-2xl bg-steel-950 border border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <label class="inline-flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+            <input id="autoOpenCheckbox" type="checkbox" class="rounded accent-neon-cyan" />
+            <span>เปิดอัตโนมัติเมื่อเข้าหน้าเว็บ</span>
+          </label>
+          <button id="resetStatusBtn" type="button" class="text-[11px] font-mono text-neon-orange hover:underline">
+            รีเซ็ตสถานะเช็คอิน
+          </button>
+        </div>
+
+        <button
+          type="submit"
+          class="w-full py-2.5 rounded-2xl bg-gradient-to-r from-neon-orange to-amber-500 text-steel-950 font-extrabold text-sm hover:brightness-110 transition active:scale-95"
+        >
+          บันทึกการเช็คอิน
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Visitor Profile Modal -->
+  <div id="profileModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-sm rounded-3xl bg-steel-900 border border-slate-700 p-6 text-center shadow-2xl space-y-4">
+      <div class="flex justify-end">
+        <button id="closeProfileBtn" type="button" class="w-8 h-8 rounded-xl bg-steel-850 text-slate-300 flex items-center justify-center" aria-label="ปิด">✕</button>
+      </div>
+      <div id="profileAvatar" class="w-20 h-20 mx-auto rounded-full bg-gradient-to-br from-neon-orange to-amber-500 border-2 border-neon-cyan/60 flex items-center justify-center text-2xl font-bold text-white overflow-hidden"></div>
+      <div>
+        <h4 id="profileName" class="text-lg font-extrabold text-white"></h4>
+        <p id="profileHandle" class="text-xs font-mono text-slate-400 mt-0.5"></p>
+        <p id="profileTime" class="text-[11px] font-mono text-emerald-400 mt-1"></p>
+      </div>
+      <a
+        id="profileExternalLink"
+        href="#"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="hidden items-center justify-center gap-2 w-full py-2.5 px-4 rounded-2xl bg-neon-cyan/15 border border-neon-cyan/40 text-neon-cyan text-xs font-bold hover:bg-neon-cyan/25 transition"
+      >
+        <span id="profileAppIcon" class="w-5 h-5 rounded flex items-center justify-center text-white"></span>
+        <span id="profileLinkLabel">เปิดลิงก์โปรไฟล์</span>
+      </a>
+      <button id="reCheckInBtn" type="button" class="w-full py-2 rounded-xl bg-steel-850 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200">
+        เช็คอินใหม่
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const APPS = {
+        instagram: {
+          id: 'instagram',
+          name: 'Instagram',
+          user: 'flap1ack',
+          url: 'https://www.instagram.com/flap1ack?gwpx=MXdpMjdzeDBqeTNseg==',
+          bg: 'bg-gradient-to-br from-amber-500 via-pink-500 to-purple-600',
+          active: 'border-pink-400 bg-pink-500/15',
+          svg: '<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3Z"/></svg>'
+        },
+        discord: {
+          id: 'discord',
+          name: 'Discord',
+          user: 'userccswpoiq',
+          url: 'https://discord.gg/FZx7GGX4nN',
+          bg: 'bg-[#5865F2]',
+          active: 'border-indigo-400 bg-indigo-500/15',
+          svg: '<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028Z"/></svg>'
+        },
+        github: {
+          id: 'github',
+          name: 'GitHub',
+          user: 'letitbeamxmory-lab',
+          url: 'https://github.com/letitbeamxmory-lab',
+          bg: 'bg-slate-800 border border-slate-500',
+          active: 'border-neon-cyan bg-cyan-500/15',
+          svg: '<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>'
+        }
+      };
+
+      const EMOJIS = [
+        { emoji: '⚡', grad: 'from-neon-cyan to-blue-500' },
+        { emoji: '🔥', grad: 'from-neon-orange to-amber-500' },
+        { emoji: '👾', grad: 'from-indigo-500 to-purple-600' },
+        { emoji: '🛠️', grad: 'from-slate-600 to-slate-800' },
+        { emoji: '🎧', grad: 'from-emerald-400 to-teal-600' },
+        { emoji: '🖤', grad: 'from-pink-500 to-rose-600' }
+      ];
+
+      const KEYS = {
+        visitors: 'fein_checkin_visitors_v1',
+        checkedIn: 'fein_checkin_done_v1',
+        autoOpen: 'fein_checkin_auto_v1'
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function readStorage(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (raw === null) return fallback;
+          const parsed = JSON.parse(raw);
+          return parsed ?? fallback;
+        } catch (_) {
+          try { localStorage.removeItem(key); } catch (__) {}
+          return fallback;
+        }
+      }
+
+      function writeStorage(key, value) {
+        try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) {}
+      }
+
+      function esc(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function toast(msg) {
+        const box = $('toastBox');
+        if (!box) return;
+        const el = document.createElement('div');
+        el.className = 'px-4 py-2.5 rounded-2xl bg-steel-900 border border-neon-cyan/50 text-white text-xs font-semibold shadow-xl';
+        el.textContent = msg;
+        box.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 250ms ease';
+          setTimeout(() => el.remove(), 260);
+        }, 2000);
+      }
+
+      let visitors = readStorage(KEYS.visitors, []);
+      if (!Array.isArray(visitors)) visitors = [];
+      let hasCheckedIn = Boolean(readStorage(KEYS.checkedIn, false));
+      let autoOpen = readStorage(KEYS.autoOpen, true);
+      if (typeof autoOpen !== 'boolean') autoOpen = true;
+
+      let selectedApp = 'instagram';
+      let selectedEmojiIdx = 0;
+      let uploadedImg = '';
+
+      function renderAvatarContent(v) {
+        if (v.img) {
+          return `<img src="${esc(v.img)}" alt="${esc(v.name)}" class="w-full h-full object-cover" onerror="this.style.display='none'" />`;
+        }
+        return esc(v.emoji || (v.name || '?').slice(0, 2).toUpperCase());
+      }
+
+      function renderStack() {
+        const stack = $('avatarStack');
+        const badge = $('visitorCountBadge');
+        const latest = $('latestVisitorText');
+        if (badge) badge.textContent = `${visitors.length} คน`;
+        if (latest) {
+          latest.textContent = visitors.length
+            ? `ล่าสุด: ${visitors[0].name}${visitors[0].appId ? ` · @${APPS[visitors[0].appId]?.user || ''}` : ''}`
+            : 'ยังไม่มีผู้เช็คอิน';
+        }
+        if (!stack) return;
+
+        if (!visitors.length) {
+          stack.innerHTML = '<span class="text-xs text-slate-500">ยังไม่มีผู้เช็คอิน กดปุ่มด้านล่างเพื่อเพิ่มชื่อ</span>';
+          return;
+        }
+
+        const shown = visitors.slice(0, 6);
+        const extra = visitors.length - shown.length;
+
+        stack.innerHTML = shown.map((v) => {
+          const app = v.appId && APPS[v.appId] ? APPS[v.appId] : null;
+          const appBadge = app
+            ? `<a href="${esc(app.url)}" target="_blank" rel="noopener noreferrer" title="เปิด ${esc(app.name)}" class="app-badge-link absolute -bottom-1 -right-1 w-5 h-5 rounded-full ${app.bg} border border-steel-950 text-white flex items-center justify-center shadow hover:scale-110 transition">${app.svg}</a>`
+            : '';
+          return `
+            <div class="avatar-wrap relative">
+              <button type="button" data-vid="${esc(v.id)}" class="w-12 h-12 rounded-full bg-gradient-to-br ${esc(v.grad || 'from-neon-cyan to-blue-500')} border-2 border-steel-900 flex items-center justify-center text-base font-bold text-white overflow-hidden shadow transition hover:-translate-y-1">
+                ${renderAvatarContent(v)}
+              </button>
+              ${appBadge}
+              <span class="avatar-tip absolute bottom-full left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-lg bg-steel-950 border border-slate-700 text-[10px] text-white whitespace-nowrap opacity-0 pointer-events-none transition z-20">
+                ${esc(v.name)}${app ? ` · ${app.name}` : ''}
+              </span>
+            </div>
+          `;
+        }).join('') + (extra > 0
+          ? `<span class="w-12 h-12 rounded-full bg-steel-850 border-2 border-steel-900 flex items-center justify-center text-xs font-mono font-bold text-neon-orange">+${extra}</span>`
+          : '');
+      }
+
+      function renderModalApps() {
+        const grid = $('modalAppCards');
+        if (!grid) return;
+        grid.innerHTML = ['instagram', 'discord', 'github'].map((id) => {
+          const app = APPS[id];
+          const isActive = selectedApp === id;
+          return `
+            <button type="button" data-pick-app="${id}" class="p-2.5 rounded-2xl border flex flex-col items-center gap-1 transition ${isActive ? app.active : 'bg-steel-950 border-slate-800 hover:border-slate-600'}">
+              <span class="w-7 h-7 rounded-lg ${app.bg} text-white flex items-center justify-center">${app.svg}</span>
+              <span class="text-[11px] font-bold text-white">${app.name}</span>
+            </button>
+          `;
+        }).join('');
+
+        const active = APPS[selectedApp] || APPS.instagram;
+        if ($('liveAppIcon')) {
+          $('liveAppIcon').className = `w-10 h-10 rounded-xl ${active.bg} text-white flex items-center justify-center shrink-0`;
+          $('liveAppIcon').innerHTML = active.svg;
+        }
+        if ($('liveAppTitle')) $('liveAppTitle').textContent = `${active.name} · ${active.user}`;
+        if ($('liveAppLink')) {
+          $('liveAppLink').href = active.url;
+          $('liveAppLink').textContent = active.url;
+        }
+      }
+
+      function renderEmojiPicker() {
+        const grid = $('emojiGrid');
+        if (!grid) return;
+        grid.innerHTML = EMOJIS.map((item, idx) => `
+          <button type="button" data-emoji-idx="${idx}" class="py-1.5 rounded-xl border text-base transition ${idx === selectedEmojiIdx && !uploadedImg ? 'border-neon-cyan bg-neon-cyan/15' : 'border-slate-800 bg-steel-950'}">${item.emoji}</button>
+        `).join('');
+
+        const preview = $('avatarPreview');
+        if (!preview) return;
+        const preset = EMOJIS[selectedEmojiIdx] || EMOJIS[0];
+        const urlVal = ($('avatarUrlInput')?.value || '').trim();
+        const imgSrc = uploadedImg || urlVal;
+        preview.className = `w-12 h-12 rounded-full bg-gradient-to-br ${preset.grad} flex items-center justify-center text-xl font-bold text-white overflow-hidden shrink-0`;
+        preview.innerHTML = imgSrc
+          ? `<img src="${esc(imgSrc)}" alt="preview" class="w-full h-full object-cover" onerror="this.style.display='none'" />`
+          : esc(preset.emoji);
+      }
+
+      function openCheckIn(appKey) {
+        if (appKey && APPS[appKey]) {
+          selectedApp = appKey;
+          if ($('displayNameInput')) $('displayNameInput').value = APPS[appKey].user;
+        } else if ($('displayNameInput') && !$('displayNameInput').value.trim()) {
+          $('displayNameInput').value = APPS[selectedApp]?.user || '';
+        }
+        if ($('autoOpenCheckbox')) $('autoOpenCheckbox').checked = autoOpen;
+        renderModalApps();
+        renderEmojiPicker();
+        const modal = $('checkInModal');
+        if (modal) {
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        }
+      }
+
+      function closeCheckIn() {
+        const modal = $('checkInModal');
+        if (modal) {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        }
+      }
+
+      function openProfile(v) {
+        const modal = $('profileModal');
+        if (!modal || !v) return;
+        const app = v.appId && APPS[v.appId] ? APPS[v.appId] : null;
+        if ($('profileAvatar')) {
+          $('profileAvatar').className = `w-20 h-20 mx-auto rounded-full bg-gradient-to-br ${esc(v.grad || 'from-neon-cyan to-blue-500')} border-2 border-neon-cyan/60 flex items-center justify-center text-2xl font-bold text-white overflow-hidden`;
+          $('profileAvatar').innerHTML = renderAvatarContent(v);
+        }
+        if ($('profileName')) $('profileName').textContent = v.name;
+        if ($('profileHandle')) $('profileHandle').textContent = app ? `${app.name}: ${app.user}` : 'ผู้เยี่ยมชม';
+        if ($('profileTime')) $('profileTime').textContent = `เช็คอินเมื่อ ${v.time || 'เมื่อสักครู่'}`;
+
+        const extLink = $('profileExternalLink');
+        if (extLink) {
+          if (app) {
+            extLink.href = app.url;
+            extLink.classList.remove('hidden');
+            extLink.classList.add('flex');
+            if ($('profileAppIcon')) {
+              $('profileAppIcon').className = `w-5 h-5 rounded ${app.bg} text-white flex items-center justify-center`;
+              $('profileAppIcon').innerHTML = app.svg;
+            }
+            if ($('profileLinkLabel')) $('profileLinkLabel').textContent = `เปิด ${app.name} (${app.user}) ↗`;
+          } else {
+            extLink.classList.add('hidden');
+            extLink.classList.remove('flex');
+          }
+        }
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function bind() {
+        document.querySelectorAll('.quick-app-btn').forEach((btn) => {
+          const id = btn.getAttribute('data-quick-app');
+          if (APPS[id]) btn.innerHTML = APPS[id].svg;
+          btn.addEventListener('click', () => openCheckIn(id));
+        });
+
+        $('openCheckInBtn')?.addEventListener('click', () => openCheckIn());
+        $('closeCheckInBtn')?.addEventListener('click', closeCheckIn);
+        $('checkInModal')?.addEventListener('click', (e) => {
+          if (e.target === $('checkInModal')) closeCheckIn();
+        });
+
+        $('modalAppCards')?.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-pick-app]');
+          if (!btn) return;
+          const id = btn.getAttribute('data-pick-app');
+          if (!APPS[id]) return;
+          selectedApp = id;
+          if ($('displayNameInput')) $('displayNameInput').value = APPS[id].user;
+          renderModalApps();
+        });
+
+        $('emojiGrid')?.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-emoji-idx]');
+          if (!btn) return;
+          selectedEmojiIdx = Number(btn.getAttribute('data-emoji-idx')) || 0;
+          uploadedImg = '';
+          renderEmojiPicker();
+        });
+
+        $('avatarUrlInput')?.addEventListener('input', () => {
+          uploadedImg = '';
+          renderEmojiPicker();
+        });
+
+        $('avatarFileInput')?.addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            uploadedImg = typeof reader.result === 'string' ? reader.result : '';
+            renderEmojiPicker();
+          };
+          reader.readAsDataURL(file);
+        });
+
+        $('autoOpenCheckbox')?.addEventListener('change', (e) => {
+          autoOpen = Boolean(e.target.checked);
+          writeStorage(KEYS.autoOpen, autoOpen);
+        });
+
+        $('resetStatusBtn')?.addEventListener('click', () => {
+          hasCheckedIn = false;
+          autoOpen = true;
+          writeStorage(KEYS.checkedIn, false);
+          writeStorage(KEYS.autoOpen, true);
+          if ($('autoOpenCheckbox')) $('autoOpenCheckbox').checked = true;
+          toast('รีเซ็ตสถานะเช็คอินแล้ว');
+        });
+
+        $('checkInForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = ($('displayNameInput')?.value || '').trim();
+          if (!name) return;
+          const preset = EMOJIS[selectedEmojiIdx] || EMOJIS[0];
+          const app = APPS[selectedApp] || APPS.instagram;
+          const img = uploadedImg || ($('avatarUrlInput')?.value || '').trim();
+
+          visitors.unshift({
+            id: `v_${Date.now()}`,
+            name,
+            emoji: img ? '' : preset.emoji,
+            img,
+            grad: preset.grad,
+            appId: app.id,
+            time: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })
+          });
+          visitors = visitors.slice(0, 30);
+          hasCheckedIn = true;
+          writeStorage(KEYS.visitors, visitors);
+          writeStorage(KEYS.checkedIn, true);
+          renderStack();
+          closeCheckIn();
+          toast(`เช็คอินสำเร็จ: ${name}`);
+        });
+
+        $('avatarStack')?.addEventListener('click', (e) => {
+          if (e.target.closest('.app-badge-link')) return;
+          const btn = e.target.closest('[data-vid]');
+          if (!btn) return;
+          const v = visitors.find((item) => item.id === btn.getAttribute('data-vid'));
+          if (v) openProfile(v);
+        });
+
+        $('closeProfileBtn')?.addEventListener('click', () => {
+          $('profileModal')?.classList.add('hidden');
+          $('profileModal')?.classList.remove('flex');
+        });
+
+        $('reCheckInBtn')?.addEventListener('click', () => {
+          $('profileModal')?.classList.add('hidden');
+          $('profileModal')?.classList.remove('flex');
+          openCheckIn();
+        });
+      }
+
+      renderStack();
+      bind();
+
+      if (!hasCheckedIn && autoOpen) {
+        setTimeout(() => {
+          if (!hasCheckedIn && autoOpen) openCheckIn('instagram');
+        }, 400);
+      }
+    })();
+  </script>
+</body>
+</html>
